@@ -77,7 +77,7 @@ const push = async () => {
     catch (e) { for (const [id, d] of sending) { const n = dirty.get(id); dirty.set(id, n ? { kind: n.kind, patch: { ...d.patch, ...n.patch }, gone: n.gone } : d); } sending = new Map(); throw e; } sending = new Map(); }
 };
 const sync = () => { if (busyNet) { busyNet.again = true; return busyNet.p; } if (!uidNow) return Promise.resolve(); const job = busyNet = {}; job.p = (async () => {
-  try { if (navigator.onLine === false) throw new TypeError('offline'); if (dirty.size && net.state !== 'off' && net.state !== 'bad') setNet('wait'); await pull(); seed(); if (nowPicks().some((p) => !p.made)) { ensure(); collect(); } await push(); await pull(); wait = 1000; setNet(dirty.size ? 'wait' : 'ok'); setTimeout(autoWeek, 300); }
+  try { if (navigator.onLine === false) throw new TypeError('offline'); if (dirty.size && net.state !== 'off' && net.state !== 'bad') setNet('wait'); await pull(); seed(); if (nowPicks().some((p) => !p.made)) { ensure(); collect(); } await push(); await pull(); wait = 1000; setNet(dirty.size ? 'wait' : 'ok'); }
   catch (e) { const lost = e instanceof TypeError || /fetch|network|offline|load failed/i.test(e.message || ''); if (!lost) console.error('sync', e); if (e.status === 401 || e.code === 'PGRST301' || e.code === 'PGRST303') await sb.auth.refreshSession().catch(() => {}); setNet(lost ? 'off' : 'bad', lost ? '' : e.message || String(e)); wait = Math.min(wait * 2, 60000); soon(wait); }
   finally { busyNet = null; if (job.again || dirty.size && net.state === 'ok') soon(); } })(); return job.p; };
 // a brand-new account starts with the inbox and the three tags; fixed ids, so two devices cannot make them twice
