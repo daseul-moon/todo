@@ -10,15 +10,16 @@ const SetPop = () => { const shut = () => up({ setm: null }), M = ({ i, n, go })
   return html`<${Back} go=${shut} /><div class="pop" role="dialog" aria-label="설정" style=${{ left: '60px', bottom: '12px', width: '270px', padding: '8px 0' }}><div style="padding:8px 16px 10px;border-bottom:1px solid var(--line);margin-bottom:6px"><div class="nm" style="font-weight:600">${mail}</div><div class="sub" style="font-size:13px;margin-top:2px"><span class=${'nd n-' + net.state}></span>${netText()}</div>${net.state === 'bad' && html`<div style="font-size:12px;color:var(--red);margin-top:4px;user-select:text">${net.err}</div>`}</div>
     <${M} i="rep" n="지금 맞추기" go=${() => { flushNow(); soon(0); }} /><${M} i="listv" n="할 일을 엑셀 파일로 받기" go=${exportCsv} /><${M} i="inbox" n="전체 백업 파일 받기" go=${exportAll} /><div style="border-top:1px solid var(--line);margin:6px 0"></div><${M} i="x" n="로그아웃" go=${out} /></div>`; };
 
-let gate = false;
-const enterAs = async (s) => { const u = s.user.id; if (uidNow && uidNow !== u) { await wipe(); R.clear(); seen.clear(); dirty = new Map(); cursor = 0; hydrated = false; } uidNow = u; mail = s.user.email || ''; gate = false; try { localStorage.setItem('todo-mail', mail); } catch {} root.textContent = ''; paint.reset(); paint(); await sync(); listen(); };
+// only the first drawing clears the page; clearing again would throw away scroll positions
+let gate = false, drawn = false; const firstDraw = () => { if (!drawn) root.textContent = ''; drawn = true; };
+const enterAs = async (s) => { const u = s.user.id; if (uidNow && uidNow !== u) { await wipe(); R.clear(); seen.clear(); dirty = new Map(); cursor = 0; hydrated = false; } uidNow = u; mail = s.user.email || ''; gate = false; try { localStorage.setItem('todo-mail', mail); } catch {} firstDraw(); paint.reset(); paint(); await sync(); listen(); };
 const leave = async () => { if (live) sb.removeChannel(live); live = null; await wipe(); R.clear(); seen.clear(); dirty = new Map(); sending = new Map(); cursor = 0; hydrated = false; uidNow = null; net.state = 'idle'; S = init(); gate = true; paint(); };
 const boot = async () => {
   await openDb(); loadUi(); const token = localStorage.getItem('todo-login'); let rows = null;
   if (token) { [rows] = [await idb('readonly', (r) => r.getAll()).catch(() => null)]; cursor = (await idb('readonly', (_, m) => m.get('cursor')).catch(() => 0)) || 0; uidNow = (await idb('readonly', (_, m) => m.get('uid')).catch(() => null)) || null; mail = localStorage.getItem('todo-mail') || ''; }
-  if (rows && rows.length && uidNow) { for (const { patch, ...r } of rows) { R.set(r.id, r); if (patch) dirty.set(r.id, { kind: r.kind, patch, gone: r.gone }); } rebuild(); hydrated = true; root.textContent = ''; paint(); } else cursor = 0;
+  if (rows && rows.length && uidNow) { for (const { patch, ...r } of rows) { R.set(r.id, r); if (patch) dirty.set(r.id, { kind: r.kind, patch, gone: r.gone }); } rebuild(); hydrated = true; firstDraw(); paint(); } else cursor = 0;
   const { data, error } = await sb.auth.getSession(); if (data && data.session) return enterAs(data.session);
   if (hydrated && localStorage.getItem('todo-login')) { setNet('off'); return; } // no connection: keep working from this device
-  gate = true; root.textContent = ''; paint();
+  gate = true; firstDraw(); paint();
 };
 sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' && uidNow && !gate) { gate = true; paint(); } if (s && !uidNow && hydrated) setTimeout(() => enterAs(s), 0); if (ev === 'TOKEN_REFRESHED') soon(0); });
