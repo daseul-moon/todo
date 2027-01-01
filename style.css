@@ -22,7 +22,7 @@ h1,h2,h3,p{margin:0}svg{flex:none;display:block}
 .rail{width:56px;flex:none;border-right:1px solid var(--line);background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 0}
 .rail .ib.on{background:#fff;color:var(--acc)}.rail .ib:hover{background:#fff}
 .side{width:228px;flex:none;border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
-.nav{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:0 10px;border-radius:8px}.nav:hover{background:#F7F8FA}.nav.on{background:#DDE9F6;font-weight:600}
+.nav{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:0 10px;border-radius:8px}.nav:hover{background:#F7F8FA}.nav.on{background:#DDE9F6;font-weight:600}
 .nav .em{width:18px;font-size:15px;line-height:1;text-align:center;flex:none}.nav .c{font-size:13px;color:var(--sub);font-weight:400}.nav .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav.in{box-shadow:inset 0 0 0 2px var(--acc)}.nav.up::before,.nav.dn::after{content:'';position:absolute;left:6px;right:6px;height:2px;background:var(--acc)}.nav.up::before{top:-1px}.nav.dn::after{bottom:-1px}
 .dot{width:9px;height:9px;border-radius:5px;flex:none}.dot.o{border:1.5px solid #8A909C}
@@ -64,7 +64,7 @@ h1,h2,h3,p{margin:0}svg{flex:none;display:block}
 .emo{display:grid;grid-template-columns:repeat(9,1fr)}.emo button{height:40px;font-size:24px;text-align:center;border-radius:8px}.emo button:hover{background:var(--pan)}
 .toast{position:absolute;z-index:40;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;background:var(--ink);color:#fff;white-space:nowrap}.toast button{height:42px;padding:0 4px 0 12px;color:#93BEF0;font-weight:600}
 /* calendar */
-.cs{width:236px;flex:none;border-right:1px solid var(--line);padding:16px;overflow-y:auto;scrollbar-width:thin;font-size:14px}.cs label{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}.cs input{width:17px;height:17px}.cs .cal button{width:26px;height:26px;font-size:12.5px}.cs .cal .wk{background:#DDE9F6}
+.cs{width:236px;flex:none;border-right:1px solid var(--line);padding:16px;overflow-y:auto;scrollbar-width:thin;font-size:14px}.cs label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}.cs input{width:17px;height:17px}.cs .cal button{width:26px;height:26px;font-size:12.5px}.cs .cal .wk{background:#DDE9F6}
 .cm{flex:1;min-width:0;display:flex;flex-direction:column}.cm .top{padding:0 18px;gap:8px}
 .wh7{display:flex;height:40px;flex:none;padding-left:52px;align-items:center}.wh7>div{flex:1;text-align:center;font-size:14px}.wh7 b{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:500}.wh7 .now b{background:var(--acc);color:#fff;font-weight:600}
 .ad{display:flex;flex:none;border-bottom:1px solid var(--line)}.ad>small,.hrs .hl small{width:52px;flex:none;text-align:center;font-size:12px;color:var(--sub)}.ad>small{padding-top:8px}.adg{position:relative;flex:1;min-width:0}
