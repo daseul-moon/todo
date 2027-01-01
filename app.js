@@ -1,0 +1,15 @@
+const Rail = () => html`<div class="rail"><${Ib} i="check" t="할 일" on=${S.tab === 'task'} onClick=${() => up({ tab: 'task' })} /><${Ib} i="cal" t="캘린더" on=${S.tab === 'cal'} onClick=${() => up({ tab: 'cal' })} /><${Ib} i="habit" t="습관" on=${S.tab === 'hab'} onClick=${() => up({ tab: 'hab' })} /><span class="grow"></span><span class="rs"><${Ib} i="set" t=${'설정 · ' + netText()} on=${!!S.setm} onClick=${() => up({ setm: S.setm ? null : 1 })} />${net.state !== 'ok' && html`<i class=${'nd n-' + net.state}></i>`}</span></div>`;
+const App = () => gate ? html`<${Gate} />` : !hydrated ? html`<p class="wait">${net.state === 'off' || net.state === 'bad' ? '서버에 연결하지 못했습니다. 다시 시도하는 중입니다' : '할 일을 불러오는 중입니다'}</p>` : html`<${Rail} />${S.tab === 'task' ? html`<${TaskTab} />` : S.tab === 'hab' ? html`<${HabTab} />` : html`<${CalTab} />`}
+  ${S.ctx && html`<${Ctx} />`}${S.lctx && html`<${ListCtx} />`}${S.hctx && html`<${HabCtx} />`}${S.hdlg && html`<${HabDlg} key=${S.hdlg.id || 'new'} />`}${S.tctx && html`<${TagCtx} />`}${S.tdlg && html`<${TagDlg} key=${S.tdlg.n || 'new'} />`}${S.menu && html`<${Menu} />`}${S.dlg && html`<${ListDlg} key=${S.dlg.id || 'new'} />`}${S.slash && html`<${SlashMenu} />`}${S.sg && html`<${Sug} />`}${S.pk && html`<${Picker} key=${S.pk.k + S.pk.id} />`}${S.date && html`<${DatePop} key=${S.date.id} />`}
+  ${S.setm && html`<${SetPop} />`}${S.toast && html`<div class="toast" role="status">${S.toast}${S.undo && html`<button onClick=${undo}>되돌리기</button>`}</div>`}`;
+const root = document.getElementById('app');
+// the PC layout needs about 1240px; in a narrower pane the whole screen is scaled down
+const fit = () => { scale = Math.min(1, innerWidth / 1240); root.style.zoom = scale; root.style.width = innerWidth / scale + 'px'; root.style.height = innerHeight / scale + 'px'; };
+// removing a focused input fires blur in the middle of a render; that change waits for the next pass
+let busy = false, again = false;
+function paint() { if (busy) { again = true; return; } busy = true; try { do { again = false; render(html`<${App} />`, root); } while (again); } finally { busy = false; } }
+addEventListener('resize', () => { fit(); paint(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape' || (/INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) && !S.pk && !S.date && !S.dlg && !S.tdlg && !S.hdlg && !S.ctx && !S.cal.pop) return; if (S.setm) up({ setm: null }); else if (S.pk) up({ pk: null }); else if (S.date) up({ date: null }); else if (S.hdlg) up({ hdlg: null }); else if (S.hctx) up({ hctx: null }); else if (S.tdlg) up({ tdlg: null }); else if (S.dlg) up({ dlg: null }); else if (S.ctx || S.lctx || S.tctx || S.menu) up({ ctx: null, lctx: null, tctx: null, menu: null }); else if (S.cal.pop || S.cal.more || S.cal.set || S.cal.pick) cal({ pop: null, more: null, set: false, pick: null }); });
+paint.reset = () => {};
+fit(); boot();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
