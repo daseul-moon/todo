@@ -1,6 +1,7 @@
 // ---- what the calendar shows between two days
 // a task wears the colour of its first coloured tag; without one, the colour of its list
-const hue = (t) => { const k = t.sub && t.id ? (S.tasks.find((x) => x.id === baseId(t.id).split('#')[0]) || t).k : t.k; for (const n of k || []) { const g = S.tags.find((y) => y.n === n); if (g && g.c) return { c: g.c }; } return L(t.l); };
+const PLAIN = '#3DA35D'; // a task without a coloured tag
+const hue = (t) => { const k = t.sub && t.id ? (S.tasks.find((x) => x.id === baseId(t.id).split('#')[0]) || t).k : t.k; for (const n of k || []) { const g = S.tags.find((y) => y.n === n); if (g && g.c) return { c: g.c }; } return { c: L(t.l).c || PLAIN }; };
 const paintOf = (l) => ({ background: l.c ? `color-mix(in srgb, ${l.c} 34%, white)` : '#ECEEF2' });
 // the list's own emoji before the title; no emoji, nothing
 const Mark = ({ t }) => { const e = !t.g && L(t.l).e; return e ? html`<span class="em lm" title=${L(t.l).n}>${e}</span>` : null; };
