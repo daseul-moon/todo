@@ -1,5 +1,5 @@
 // the newest files when online, the kept copy when not
-const C = 'todo-15', FILES = ['./', 'index.html', 'style.css', 'phone.css', 'supabase.js', 'preact-htm.js', 'config.js', 'data.js', 'parts.js', 'editor.js', 'tasks.js', 'calendar.js', 'habits.js', 'mandal.js', 'diary.js', 'phone.js', 'sync.js', 'account.js', 'notify.js', 'app.js', 'emoji.json', 'twemoji.woff2', 'icon-192.png', 'manifest.webmanifest'];
+const C = 'todo-16', FILES = ['./', 'index.html', 'style.css', 'phone.css', 'supabase.js', 'preact-htm.js', 'config.js', 'data.js', 'parts.js', 'editor.js', 'tasks.js', 'calendar.js', 'habits.js', 'mandal.js', 'diary.js', 'phone.js', 'sync.js', 'account.js', 'notify.js', 'app.js', 'emoji.json', 'twemoji.woff2', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('todo-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
