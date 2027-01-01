@@ -17,7 +17,7 @@ const GOOGLE = []; // filled from Google Calendar later
 const tagBy = (key) => (S.tags.find((t) => t.key === key) || {}).n;
 const NOMAN = { c: Object.fromEntries(['가치관', '관계', '일', '재테크', '', '건강', '미뤘던 도전', '새로운 도전', '자기관리'].map((n, i) => ['f-' + i, { name: n }]).filter((x) => x[1].name)), p: {} };
 const init = () => ({ tab: 'task', view: 'today', sel: null, tasks: [], lists: [{ id: 'inbox', n: '기본함', e: '', c: '' }], tags: [], setm: null, lots: {}, cfg: {}, hold: {}, shut: {}, text: '', col: null, colText: '', subText: '', drag: null, over: null, ldrag: null, lover: null,
-  ctx: null, slash: null, sg: null, pk: null, habits: [], man: NOMAN, dia: { e: {}, a: {} }, dm: ymd(T0).slice(0, 2), dd: T0, dv: 'day', da: null, mm: ymd(T0)[0] > 2027 ? 12 : ymd(T0)[0] < 2027 ? 1 : ymd(T0)[1], msel: null, mhov: null, hsel: null, href: T0, hctx: null, hdlg: null, hdrag: null, hov: null, lctx: null, tctx: null, tdlg: null, menu: null, date: null, dlg: null, toast: null, undo: null,
+  ctx: null, slash: null, sg: null, pk: null, habits: [], man: NOMAN, dia: { e: {}, a: {} }, dm: ymd(T0).slice(0, 2), dd: T0, dv: 'day', da: null, pg: null, dr: false, qa: null, qt: '', find: null, ms: 0, mf: null, mshow: false, calm: null, mm: ymd(T0)[0] > 2027 ? 12 : ymd(T0)[0] < 2027 ? 1 : ymd(T0)[1], msel: null, mhov: null, hsel: null, href: T0, hctx: null, hdlg: null, hdrag: null, hov: null, lctx: null, tctx: null, tdlg: null, menu: null, date: null, dlg: null, toast: null, undo: null,
   cal: { vw: 'week', ref: T0, tray: true, set: false, sets: { done: true, sub: true, rep: true, wk: true }, off: {}, pop: null, more: null, draft: null, pick: null, act: null, ghost: null, make: null } });
 let S = init();
 const up = (o) => { S = { ...S, ...o }; paint(); changed(); };

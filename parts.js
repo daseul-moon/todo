@@ -1,5 +1,6 @@
 const { html, render, useState, useEffect, useRef } = htmPreact;
 const ICON = {
+  menu: 'M4 7H20M4 12H20M4 17H14', back: 'M15 5L8 12L15 19',
   diary: 'M7 3H19V21H7A2 2 0 0 1 5 19V5A2 2 0 0 1 7 3ZM9 3V21M12.5 8H16M12.5 12H16', lock: 'M7 11V8A5 5 0 0 1 17 8V11M6 11H18V20H6Z', eye: 'M2.5 12C6 6 18 6 21.5 12C18 18 6 18 2.5 12ZM12 9.5A2.5 2.5 0 1 0 12 14.5A2.5 2.5 0 1 0 12 9.5',
   man: 'M4 4H20V20H4ZM9.3 4V20M14.7 4V20M4 9.3H20M4 14.7H20',
   hide: 'M20 11V6A2 2 0 0 0 18 4H6A2 2 0 0 0 4 6V18A2 2 0 0 0 6 20H11M8 11.5L11 14.5L15.5 9M15 15L20 20M20 15L15 20', show: 'M6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6A2 2 0 0 1 6 4ZM8 12.5L11 15.5L16 9.5', detail: 'M4 5H4.01M8 5H20M8 9H16M4 15H4.01M8 15H20M8 19H16', brief: 'M4 6H4.01M8 6H20M4 12H4.01M8 12H20M4 18H4.01M8 18H20',
@@ -15,7 +16,9 @@ const Em = ({ l, s = 17 }) => html`<span class="em">${l.e || html`<${Ic} i=${l.i
 // a tag label takes the tag's own colour; the letters are darkened so that light colours stay readable
 const dark = (c) => /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].every((i) => parseInt(c.slice(i, i + 2), 16) < 70);
 const tagPaint = (n, c = (S.tags.find((t) => t.n === n) || {}).c) => c ? { background: `color-mix(in srgb, ${c} ${dark(c) ? 11 : 20}%, white)`, color: `color-mix(in srgb, ${c} 58%, black)` } : { background: '#ECEEF1', color: '#3F4653' };
-const foc = (el) => { if (el) queueMicrotask(() => el.focus({ preventScroll: true })); };
+// a phone screen: same data and same windows, other layout. Windows do not open the keyboard by themselves there.
+let PH = false; const appH = () => PH ? document.getElementById('app').clientHeight : innerHeight / scale;
+const foc = (el) => { if (el && !PH) queueMicrotask(() => el.focus({ preventScroll: true })); };
 const enter = (e, f) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); f(); } };
 
 // windows are placed next to what was clicked, inside the app
@@ -27,7 +30,11 @@ const beside = (r, w, h) => { const W = innerWidth / scale, H = innerHeight / sc
 const below = (r, w, h) => { const W = innerWidth / scale, H = innerHeight / scale; return { left: clamp(r.x + r.w - w, 8, W - w - 8) + 'px', top: clamp(r.y + r.h + 4, 8, Math.max(8, H - h - 8)) + 'px', width: w + 'px' }; };
 const Back = ({ go, dim }) => html`<div class=${'back' + (dim ? ' dim' : '')} onPointerDown=${(e) => { e.preventDefault(); go(); }} onContextMenu=${(e) => { e.preventDefault(); go(); }}></div>`;
 // one drag helper for the whole calendar: the window follows the pointer, so nothing is lost when rows redraw
-const dragging = (e, move, end) => { if (e.button) return; const x0 = e.clientX, y0 = e.clientY; let moved = false; const m = (v) => { if (!moved && Math.hypot(v.clientX - x0, v.clientY - y0) < 5) return; moved = true; move(v); }, u = (v) => { removeEventListener('pointermove', m); removeEventListener('pointerup', u); removeEventListener('pointercancel', u); end(moved, v); }; addEventListener('pointermove', m); addEventListener('pointerup', u); addEventListener('pointercancel', u); };
+// with a finger, a short move scrolls the page; holding first picks the thing up
+const dragging = (e, move, end) => { if (e.button) return; const x0 = e.clientX, y0 = e.clientY, touch = e.pointerType === 'touch', id = e.pointerId; let moved = false, armed = !touch; const timer = touch ? setTimeout(() => { armed = true; if (navigator.vibrate) navigator.vibrate(12); }, 360) : 0;
+  const still = (v) => { if (armed && v.cancelable) v.preventDefault(); }, quit = () => { clearTimeout(timer); removeEventListener('pointermove', m); removeEventListener('pointerup', u); removeEventListener('pointercancel', u); removeEventListener('touchmove', still); };
+  const m = (v) => { if (v.pointerId !== id) return; const far = Math.hypot(v.clientX - x0, v.clientY - y0); if (!armed) { if (far > 9) quit(); return; } if (!moved && far < 5) return; moved = true; move(v); }, u = (v) => { if (v.pointerId !== id) return; quit(); if (v.type === 'pointercancel' && !moved) return; if (touch && !moved) setTimeout(() => end(false, v), 40); else end(moved, v); };
+  addEventListener('pointermove', m); addEventListener('pointerup', u); addEventListener('pointercancel', u); if (touch) addEventListener('touchmove', still, { passive: false }); };
 
 const MiniMonth = ({ y, m, cell }) => { const f = mk(y, m, 1), s = f - wd(f); return html`<div class="cal">${WD.map((d) => html`<small>${d}</small>`)}${Array.from({ length: 42 }, (_, i) => cell(s + i, ymd(s + i)[1] !== m))}</div>`; };
 
