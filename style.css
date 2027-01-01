@@ -1,5 +1,5 @@
 @font-face{font-family:Tw;src:url(twemoji.woff2) format('woff2');font-display:swap;unicode-range:U+200D,U+203C,U+2049,U+20E3,U+2122,U+2139,U+21A9-21AA,U+231A-231B,U+2328,U+23CF-23FA,U+24C2,U+25AA-25AB,U+25B6,U+25C0,U+25FB-25FE,U+2600-27BF,U+2934-2935,U+2B05-2B55,U+3030,U+303D,U+3297,U+3299,U+FE0F,U+1F000-1FAFF,U+E0020-E007F}
-:root{color-scheme:light;--ink:#15181E;--sub:#5B6270;--line:#E3E5EA;--pan:#F1F2F5;--soft:#F9FAFC;--chk:#2F80F0;--acc:#2468C9;--tint:#EAF3FD;--blue:#2F63D8;--red:#C4382B;--sh:0 10px 36px rgba(21,24,30,.26)}
+:root{color-scheme:light;--ink:#15181E;--sub:#5B6270;--line:#E3E5EA;--pan:#F1F2F5;--soft:#F9FAFC;--chk:#357FF3;--acc:#2468C9;--tint:#EAF3FD;--blue:#2F63D8;--red:#C4382B;--sh:0 10px 36px rgba(21,24,30,.26)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 body{color:var(--ink);font:15px/1.4 'IBM Plex Sans KR',Tw,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
@@ -7,8 +7,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{padding:0;border:0;background:none;cursor:pointer;text-align:left}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;flex:none;border:2px solid var(--chk);border-radius:28%;background:#fff center/100% 100% no-repeat;background-origin:border-box;cursor:pointer}
 input[type=checkbox]:hover:not(:disabled){box-shadow:0 0 0 3px rgba(47,128,240,.14)}input[type=checkbox]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}input[type=checkbox]:disabled{opacity:.45;cursor:default}
-input[type=checkbox]:checked{background-color:#E3EFFF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232F80F0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4'/%3E%3C/svg%3E")}
-input[type=checkbox]:indeterminate{background-color:#F3F8FF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232F80F0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h8'/%3E%3C/svg%3E")}
+input[type=checkbox]:checked{background-color:var(--chk);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.6 10.4l3 3 5.8-6.4'/%3E%3C/svg%3E")}
+input[type=checkbox]:indeterminate{background-color:var(--chk);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h8'/%3E%3C/svg%3E")}
 input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--chk);cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 h1,h2,h3,p{margin:0}svg{flex:none;display:block}
@@ -158,3 +158,5 @@ body:not(.ph) .det::before,body:not(.ph) .tray::before,body:not(.ph) .side+.main
 .nav.in{background:var(--tint)}
 .adz{position:relative;flex:none;height:0;z-index:3;cursor:row-resize;touch-action:none}.adz::before{content:'';position:absolute;left:0;right:0;top:-5px;height:10px}.adz::after{content:'';position:absolute;left:0;right:0;top:-2px;height:3px;background:var(--acc);opacity:0;pointer-events:none}.adz:hover::after,.rowr .adz::after{opacity:1}.rowr,.rowr *{cursor:row-resize!important;user-select:none!important}
 .cs label .em{width:18px;flex:none;font-size:15px;line-height:1;text-align:center}
+.pnm{flex:1;min-width:0;padding:4px 6px;border:0;border-radius:8px;outline:0;resize:none;background:none;font-size:18px;font-weight:700;line-height:26px;field-sizing:content;max-height:170px;cursor:text}.pnm:hover{background:var(--pan)}.pnm:focus{background:#fff;box-shadow:inset 0 0 0 2px var(--chk)}.pnm.done:not(:focus){text-decoration:line-through;color:var(--sub)}
+.stp{display:flex;flex:none;height:40px;border:1px solid #C9CED7;border-radius:10px;background:#fff;overflow:hidden}.stp button{display:flex;align-items:center;justify-content:center;width:36px}.stp .td{width:auto;padding:0 8px;font-weight:500}.stp button:hover{background:var(--pan)}.stp button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;border-radius:9px}.cm .top{gap:10px}
