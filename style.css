@@ -154,3 +154,4 @@ body:not(.ph) .det::before,body:not(.ph) .tray::before,body:not(.ph) .side+.main
 .pst{padding:2px 16px 6px}.pso{display:flex;align-items:center;gap:10px;min-height:42px}.pso .inp{width:128px;height:36px;padding:0 8px}.pst p{margin:4px 0;font-size:13px;color:var(--sub)}
 .nav.in{background:var(--tint)}
 .adz{position:relative;flex:none;height:0;z-index:3;cursor:row-resize;touch-action:none}.adz::before{content:'';position:absolute;left:0;right:0;top:-5px;height:10px}.adz::after{content:'';position:absolute;left:0;right:0;top:-2px;height:3px;background:var(--acc);opacity:0;pointer-events:none}.adz:hover::after,.rowr .adz::after{opacity:1}.rowr,.rowr *{cursor:row-resize!important;user-select:none!important}
+.cs label .em{width:18px;flex:none;font-size:15px;line-height:1;text-align:center}

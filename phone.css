@@ -62,3 +62,4 @@ body.ph{position:fixed;inset:0;height:auto;font-size:16px;-webkit-text-size-adju
 .pmt{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}.pr .pmt .tg{margin:0;flex-wrap:nowrap}
 .ph .f .row{gap:7px!important}.ph .f{grid-template-columns:54px minmax(0,1fr)}.ph .pop .seg button{padding:0 6px;white-space:nowrap}
 .ph .toast{left:0;right:0;width:fit-content;margin:0 auto;transform:none}.ph .pgw .det .top [aria-label="닫기"]{display:none}
+.opt .em{width:22px;flex:none;font-size:17px;line-height:1;text-align:center}
