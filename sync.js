@@ -39,6 +39,8 @@ const collect = () => {
   for (const kind in KINDS_) { const A = S[KINDS_[kind]], o = places(A), here = new Set(); A.forEach((x, i) => { if (!x.id) x.id = uid(); here.add(x.id); const r = R.get(x.id); if (seen.get(x.id) === x && r && !r.gone && r.data._o === o[i]) return; note(x.id, kind, { ...flat(kind, x), _o: o[i] }, false, ids); seen.set(x.id, x); shown_.set(R.get(x.id), x); });
     const lost = []; for (const r of R.values()) if (r.kind === kind && !r.gone && !here.has(r.id)) lost.push(r.id); if (kind === 'task' && lost.length > 5) { console.error('refused to drop', lost.length, 'tasks'); rebuild(); continue; } for (const id of lost) { note(id, kind, {}, true, ids); seen.delete(id); } }
   if (prefs.a !== S.cfg || prefs.b !== S.cal.off || prefs.c !== S.cal.sets) { prefs.a = S.cfg; prefs.b = S.cal.off; prefs.c = S.cal.sets; note('pref', 'pref', prefs(), false, ids); }
+  if (S.man !== prefs.m && S.man !== NOMAN) { prefs.m = S.man; const d = {}; for (const k in S.man.c) d['c:' + k] = S.man.c[k]; for (const k in S.man.p) d['p:' + k] = S.man.p[k]; note('man', 'man', d, false, ids); } // one field for each cell and month
+  for (const [A, kind, pre] of [[S.dia.e, 'diary', 'd-'], [S.dia.a, 'advice', 'w-']]) for (const k in A) { const id = pre + iso(+k); if (seen.get(id) !== A[k]) { note(id, kind, { ...A[k] }, false, ids); seen.set(id, A[k]); if (R.get(id)) shown_.set(R.get(id), A[k]); } } // one row for each day
   if (ids.size) { keep(ids); if (net.state !== 'off' && net.state !== 'bad') setNet('wait'); soon(); }
 };
 let cTimer; const changed = () => { if (!hydrated) return; clearTimeout(cTimer); cTimer = setTimeout(() => { collect(); saveUi(); }, 250); };
@@ -51,8 +53,10 @@ const rebuild = () => {
   const names = new Set(); o.tags = o.tags.filter((t) => { const k = (t.n || '').toLowerCase(); if (names.has(k)) return false; names.add(k); return true; }); // the same tag made on two devices
   const p = R.get('pref'), cfg = {}, off = {}; if (p) for (const k in p.data) { if (k.startsWith('c:') && p.data[k]) cfg[k.slice(2)] = p.data[k]; if (k.startsWith('o:')) off[k.slice(2)] = !!p.data[k]; }
   prefs.a = cfg; prefs.b = off; prefs.c = (p && p.data.sets) || S.cal.sets;
+  const M = R.get('man'), man = M && !M.gone ? { c: {}, p: {} } : NOMAN, dia = { e: {}, a: {} }; if (man !== NOMAN) for (const k in M.data) if (M.data[k]) man[k[0]][k.slice(2)] = M.data[k]; prefs.m = man;
+  for (const r of R.values()) { if (r.gone || r.kind !== 'diary' && r.kind !== 'advice') continue; let x = shown_.get(r); if (!x) { x = Object.fromEntries(Object.entries(r.data).filter((q) => q[1] !== null)); if (r.kind === 'diary') x.t = x.t || ''; shown_.set(r, x); } seen.set(r.id, x); dia[r.kind === 'diary' ? 'e' : 'a'][day(r.id.slice(2))] = x; }
   const v = S.view, lost = (v.startsWith('l:') && !o.lists.some((l) => l.id === v.slice(2))) || (v.startsWith('t:') && !o.tags.some((t) => t.n === v.slice(2)));
-  S = { ...S, ...o, cfg, cal: { ...S.cal, off, sets: prefs.c }, view: lost ? 'today' : v, undo: S.undo };
+  S = { ...S, ...o, man, dia, cfg, cal: { ...S.cal, off, sets: prefs.c }, view: lost ? 'today' : v, undo: S.undo };
 };
 const take = (rows) => { // rows from the server; what is still unsent here wins
   flushNow(); const ids = new Set(); let moved = false;
@@ -73,7 +77,7 @@ const push = async () => {
     catch (e) { for (const [id, d] of sending) { const n = dirty.get(id); dirty.set(id, n ? { kind: n.kind, patch: { ...d.patch, ...n.patch }, gone: n.gone } : d); } sending = new Map(); throw e; } sending = new Map(); }
 };
 const sync = () => { if (busyNet) { busyNet.again = true; return busyNet.p; } if (!uidNow) return Promise.resolve(); const job = busyNet = {}; job.p = (async () => {
-  try { if (navigator.onLine === false) throw new TypeError('offline'); if (dirty.size && net.state !== 'off' && net.state !== 'bad') setNet('wait'); await pull(); seed(); await push(); await pull(); wait = 1000; setNet(dirty.size ? 'wait' : 'ok'); }
+  try { if (navigator.onLine === false) throw new TypeError('offline'); if (dirty.size && net.state !== 'off' && net.state !== 'bad') setNet('wait'); await pull(); seed(); if (nowPicks().some((p) => !p.made)) { ensure(); collect(); } await push(); await pull(); wait = 1000; setNet(dirty.size ? 'wait' : 'ok'); setTimeout(autoWeek, 300); }
   catch (e) { const lost = e instanceof TypeError || /fetch|network|offline|load failed/i.test(e.message || ''); if (!lost) console.error('sync', e); if (e.status === 401 || e.code === 'PGRST301' || e.code === 'PGRST303') await sb.auth.refreshSession().catch(() => {}); setNet(lost ? 'off' : 'bad', lost ? '' : e.message || String(e)); wait = Math.min(wait * 2, 60000); soon(wait); }
   finally { busyNet = null; if (job.again || dirty.size && net.state === 'ok') soon(); } })(); return job.p; };
 // a brand-new account starts with the inbox and the three tags; fixed ids, so two devices cannot make them twice
@@ -85,7 +89,7 @@ setInterval(() => { newDay(); if (document.visibilityState === 'visible') soon(0
 addEventListener('beforeunload', (e) => { flushNow(); if (dirty.size && !db) e.preventDefault(); });
 
 // --- midnight
-const newDay = () => { const n = today(); if (n === T0) return; const was = T0; T0 = n; if (S.href === was) S.href = n; if (S.cal.ref === was) S.cal = { ...S.cal, ref: n }; paint(); };
+const newDay = () => { const n = today(); if (n === T0) return; const was = T0; T0 = n; if (S.href === was) S.href = n; if (S.dd === was) { S.dd = n; S.dm = ymd(n).slice(0, 2); } if (S.mm === ymd(was)[1] && ymd(n)[0] === 2027) S.mm = ymd(n)[1]; if (S.cal.ref === was) S.cal = { ...S.cal, ref: n }; paint(); };
 // --- what each device remembers for itself
 const saveUi = () => { try { localStorage.setItem('todo-ui', JSON.stringify({ tab: S.tab, view: S.view, shut: S.shut, vw: S.cal.vw, tray: S.cal.tray })); } catch {} };
 const loadUi = () => { try { const u = JSON.parse(localStorage.getItem('todo-ui') || '{}'); S = { ...S, tab: u.tab || 'task', view: u.view || 'today', shut: u.shut || {}, cal: { ...S.cal, vw: u.vw || 'week', tray: u.tray !== false } }; } catch {} };

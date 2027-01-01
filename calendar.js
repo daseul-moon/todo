@@ -1,5 +1,5 @@
 // ---- what the calendar shows between two days
-const paintOf = (l) => ({ background: l.c ? `color-mix(in srgb, ${l.c} 34%, white)` : '#BFDFE8' });
+const paintOf = (l) => ({ background: l.c ? `color-mix(in srgb, ${l.c} 34%, white)` : '#B8D2EF' });
 const shown = (t) => { const o = S.cal.off; return !t.del && !o['l' + t.l] && !(t.k.length && t.k.every((k) => o['t' + k])) && !L(t.l).note; };
 const items = (x, y) => {
   const s = S.cal.sets, A = [];

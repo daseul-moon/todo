@@ -15,8 +15,9 @@ const GOOGLE = []; // filled from Google Calendar later
 
 // the three main tags keep their role (board columns, the filter) under any name
 const tagBy = (key) => (S.tags.find((t) => t.key === key) || {}).n;
+const NOMAN = { c: Object.fromEntries(['가치관', '관계', '일', '재테크', '', '건강', '미뤘던 도전', '새로운 도전', '자기관리'].map((n, i) => ['f-' + i, { name: n }]).filter((x) => x[1].name)), p: {} };
 const init = () => ({ tab: 'task', view: 'today', sel: null, tasks: [], lists: [{ id: 'inbox', n: '기본함', e: '', c: '' }], tags: [], setm: null, lots: {}, cfg: {}, hold: {}, shut: {}, text: '', col: null, colText: '', subText: '', drag: null, over: null, ldrag: null, lover: null,
-  ctx: null, slash: null, sg: null, pk: null, habits: [], hsel: null, href: T0, hctx: null, hdlg: null, hdrag: null, hov: null, lctx: null, tctx: null, tdlg: null, menu: null, date: null, dlg: null, toast: null, undo: null,
+  ctx: null, slash: null, sg: null, pk: null, habits: [], man: NOMAN, dia: { e: {}, a: {} }, dm: ymd(T0).slice(0, 2), dd: T0, dv: 'day', da: null, ask: null, mm: ymd(T0)[0] > 2027 ? 12 : ymd(T0)[0] < 2027 ? 1 : ymd(T0)[1], msel: null, mhov: null, hsel: null, href: T0, hctx: null, hdlg: null, hdrag: null, hov: null, lctx: null, tctx: null, tdlg: null, menu: null, date: null, dlg: null, toast: null, undo: null,
   cal: { vw: 'week', ref: T0, tray: true, set: false, sets: { done: true, sub: true, rep: true, wk: true }, off: {}, pop: null, more: null, draft: null, pick: null, act: null, ghost: null, make: null } });
 let S = init();
 const up = (o) => { S = { ...S, ...o }; paint(); changed(); };
@@ -40,9 +41,9 @@ const nextDay = (t) => { for (let d = Math.max(t.a + 1, T0); d < T0 + 800 || d <
 const repName = (r) => !r ? '안 함' : { day: '매일', wd: '평일마다', week: '매주', month: '매월', days: '매주 ' + (r.ds || []).map((d) => WD[d]).join('·') }[r.ty];
 
 const setT = (id, o) => up({ tasks: S.tasks.map((t) => t.id === id ? { ...t, ...o, ...(o.a !== undefined && !o.rep && t.rep && t.rep.md ? { rep: 'rep' in o ? o.rep : { ...t.rep, md: undefined } } : {}) } : t) });
-let toastTimer; const say = (text, o = {}, undo = true) => { clearTimeout(toastTimer); const keep = undo ? ['tasks', 'lists', 'tags', 'habits'].map((k) => [k, S[k], o[k] || S[k]]) : null; up({ ...o, toast: text, undo: keep }); toastTimer = setTimeout(() => up({ toast: null, undo: null }), 5000); };
+let toastTimer; const say = (text, o = {}, undo = true) => { clearTimeout(toastTimer); const keep = undo ? ['tasks', 'lists', 'tags', 'habits'].map((k) => [k, S[k], o[k] || S[k]]).concat(o.man ? [['man', S.man, o.man]] : []) : null; up({ ...o, toast: text, undo: keep }); toastTimer = setTimeout(() => up({ toast: null, undo: null }), 5000); };
 // puts back only what that action changed, so later changes (also from another device) stay
-const undo = () => { clearTimeout(toastTimer); const o = {}; for (const [k, B, A] of S.undo || []) { if (A === B) continue; const b = new Map(B.map((x) => [x.id, x])), a = new Map(A.map((x) => [x.id, x])); const now = S[k].filter((x) => !(a.has(x.id) && !b.has(x.id))).map((x) => b.has(x.id) && a.get(x.id) !== b.get(x.id) ? b.get(x.id) : x), have = new Set(now.map((x) => x.id)); B.forEach((x, i) => { if (!a.has(x.id) && !have.has(x.id)) now.splice(Math.min(i, now.length), 0, x); }); o[k] = now; } up({ ...o, hold: {}, toast: null, undo: null }); };
+const undo = () => { clearTimeout(toastTimer); const o = {}; for (const [k, B, A] of S.undo || []) { if (A === B) continue; if (k === 'man') { o.man = B; continue; } const b = new Map(B.map((x) => [x.id, x])), a = new Map(A.map((x) => [x.id, x])); const now = S[k].filter((x) => !(a.has(x.id) && !b.has(x.id))).map((x) => b.has(x.id) && a.get(x.id) !== b.get(x.id) ? b.get(x.id) : x), have = new Set(now.map((x) => x.id)); B.forEach((x, i) => { if (!a.has(x.id) && !have.has(x.id)) now.splice(Math.min(i, now.length), 0, x); }); o[k] = now; } up({ ...o, hold: {}, toast: null, undo: null }); };
 const tick = (id) => {
   const t = S.tasks.find((x) => x.id === id); if (!t) return;
   if (t.done) { setT(id, { done: false, doneAt: null }); return; }
