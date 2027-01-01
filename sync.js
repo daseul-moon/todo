@@ -91,8 +91,8 @@ addEventListener('beforeunload', (e) => { flushNow(); if (dirty.size && !db) e.p
 // --- midnight
 const newDay = () => { const n = today(); if (n === T0) return; const was = T0; T0 = n; if (S.href === was) S.href = n; if (S.dd === was) { S.dd = n; S.dm = ymd(n).slice(0, 2); } if (S.mm === ymd(was)[1] && ymd(n)[0] === 2027) S.mm = ymd(n)[1]; if (S.cal.ref === was) S.cal = { ...S.cal, ref: n }; paint(); };
 // --- what each device remembers for itself
-const saveUi = () => { try { localStorage.setItem('todo-ui', JSON.stringify({ tab: S.tab, view: S.view, shut: S.shut, vw: S.cal.vw, tray: S.cal.tray })); } catch {} };
-const loadUi = () => { try { const u = JSON.parse(localStorage.getItem('todo-ui') || '{}'); S = { ...S, tab: u.tab || 'task', view: u.view || 'today', shut: u.shut || {}, cal: { ...S.cal, vw: u.vw || 'week', tray: u.tray !== false } }; } catch {} };
+const saveUi = () => { try { localStorage.setItem('todo-ui', JSON.stringify({ tab: S.tab, view: S.view, shut: S.shut, vw: S.cal.vw, tray: S.cal.tray, wd: S.wd })); } catch {} };
+const loadUi = () => { try { const u = JSON.parse(localStorage.getItem('todo-ui') || '{}'); S = { ...S, tab: u.tab || 'task', view: u.view || 'today', shut: u.shut || {}, wd: u.wd || {}, cal: { ...S.cal, vw: u.vw || 'week', tray: u.tray !== false } }; } catch {} };
 
 // --- attached files
 const FILES = new Map();

@@ -10,11 +10,18 @@ const fit = () => { PH = innerWidth < 700; document.body.classList.toggle('ph', 
   root.style.top = ''; document.body.classList.remove('kb'); scale = Math.min(1, innerWidth / 1240); root.style.zoom = scale; root.style.width = innerWidth / scale + 'px'; root.style.height = innerHeight / scale + 'px'; };
 // removing a focused input fires blur in the middle of a render; that change waits for the next pass
 let busy = false, again = false;
-function paint() { if (busy) { again = true; return; } busy = true; try { do { again = false; render(html`<${App} />`, root); } while (again); } finally { busy = false; } }
+// widths of the side columns, dragged at their edge; each screen and each device keeps its own
+const COLS = { det: () => S.tab, side: () => 'side', tray: () => 'tray' }, setW = () => { for (const k in COLS) { const v = S.wd[COLS[k]()]; if (v && !PH) root.style.setProperty('--w-' + k, v + 'px'); else root.style.removeProperty('--w-' + k); } };
+function paint() { if (busy) { again = true; return; } busy = true; setW(); try { do { again = false; render(html`<${App} />`, root); } while (again); } finally { busy = false; } }
 addEventListener('resize', () => { fit(); paint(); });
 // the keyboard of a phone covers the page instead of resizing it
 if (window.visualViewport) for (const k of ['resize', 'scroll']) visualViewport.addEventListener(k, () => { if (PH) { fit(); if (k === 'resize') paint(); } });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape' || (/INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) && !S.pk && !S.date && !S.dlg && !S.tdlg && !S.hdlg && !S.ctx && !S.cal.pop) return; if (S.setm) up({ setm: null }); else if (S.pk) up({ pk: null }); else if (S.date) up({ date: null }); else if (S.hdlg) up({ hdlg: null }); else if (S.hctx) up({ hctx: null }); else if (S.tdlg) up({ tdlg: null }); else if (S.dlg) up({ dlg: null }); else if (S.ctx || S.lctx || S.tctx || S.menu) up({ ctx: null, lctx: null, tctx: null, menu: null }); else if (S.cal.pop || S.cal.more || S.cal.set || S.cal.pick) cal({ pop: null, more: null, set: false, pick: null }); else if (S.tab === 'man' && S.msel) up({ msel: null }); });
 paint.reset = () => {};
+const edge = (e) => { if (PH || e.button > 0) return null; const el = e.target.closest && e.target.closest('.det,.tray,.main'); if (!el || el.closest('.pgw')) return null; const x = (e.clientX - el.getBoundingClientRect().left) / scale; if (x < -5 || x > 5) return null; if (!el.classList.contains('main')) return [el.classList.contains('det') ? 'det' : 'tray', el, -1]; const s = el.previousElementSibling; return s && s.classList.contains('side') ? ['side', s, 1] : null; };
+root.addEventListener('pointerdown', (e) => { const g = edge(e); if (!g) return; e.preventDefault(); e.stopPropagation(); const [k, el, dir] = g, w0 = el.getBoundingClientRect().width / scale, x0 = e.clientX, W = innerWidth / scale, lim = k === 'side' ? [170, 420] : k === 'tray' ? [180, 460] : [280, Math.max(320, W - (S.tab === 'task' ? 620 : 560))]; document.body.classList.add('colr');
+  const m = (v) => up({ wd: { ...S.wd, [COLS[k]()]: Math.round(clamp(w0 + dir * (v.clientX - x0) / scale, ...lim)) } }), u = () => { removeEventListener('pointermove', m); removeEventListener('pointerup', u); removeEventListener('pointercancel', u); document.body.classList.remove('colr'); }; addEventListener('pointermove', m); addEventListener('pointerup', u); addEventListener('pointercancel', u); }, true);
+root.addEventListener('pointermove', (e) => { const g = e.buttons ? null : edge(e); root.dataset.edge = g ? g[0] : ''; });
+root.addEventListener('dblclick', (e) => { const g = edge(e); if (!g) return; const wd = { ...S.wd }; delete wd[COLS[g[0]]()]; up({ wd }); }, true);
 fit(); boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

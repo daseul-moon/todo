@@ -144,3 +144,12 @@ button.wh{min-height:30px;padding:0 6px;margin-right:-6px;border-radius:7px}butt
 .dst{padding:16px;border-radius:14px;background:var(--tint)}.dst small{font-size:13px;color:var(--sub)}.dst h3{margin-top:2px;font-size:18px;line-height:26px}.dst p{margin-top:6px;line-height:25px}.dst.y{margin-top:18px;background:#FFF6D6}
 .das{padding:18px 0 0}.das h3{display:flex;align-items:baseline;gap:8px;font-size:16px}.das h3 small{font-size:13px;font-weight:400;color:var(--sub)}.das p{margin-top:5px;line-height:26px}
 .dq{padding:0 7px;border-radius:9px;background:#fff;color:var(--acc);font-size:12px;font-weight:600;line-height:19px}.nd.n-new{background:#F2C93B}
+
+/* columns that can be dragged wider or narrower */
+.det{position:relative;width:var(--w-det,360px)}.det.dd{width:var(--w-det,420px)}.side{width:var(--w-side,228px)}.tray{position:relative;width:var(--w-tray,248px)}.main{position:relative}
+body:not(.ph) .det::before,body:not(.ph) .tray::before,body:not(.ph) .side+.main::before{content:'';position:absolute;z-index:8;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;background:linear-gradient(90deg,transparent 4px,var(--acc) 4px,var(--acc) 6px,transparent 6px);opacity:0;transition:opacity .12s}
+[data-edge=det] .det::before,[data-edge=tray] .tray::before,[data-edge=side] .side+.main::before{opacity:1!important}.colr,.colr *{cursor:col-resize!important;user-select:none!important}
+/* mandalart grows with the window */
+.mmain{--mg:clamp(12px,1.5vw,30px)}.mmain .scr{display:flex;padding-bottom:24px}.mmain .m9{flex:1;min-width:0;gap:var(--mg);grid-auto-rows:minmax(min-content,1fr)}.mb9{grid-auto-rows:minmax(80px,1fr);gap:clamp(4px,.45vw,9px);padding:clamp(5px,.5vw,10px);border-radius:16px}.mr9{gap:clamp(4px,.45vw,9px)}.mc9{border-radius:10px;font-size:clamp(13px,calc(7px + .42vw),17px);line-height:1.35}.mc9 small,.mc9 em{font-size:clamp(12px,calc(7px + .34vw),14.5px);line-height:1.3}.mc9.g{font-size:clamp(14px,calc(8px + .46vw),19px);line-height:1.3}
+.pst{padding:2px 16px 6px}.pso{display:flex;align-items:center;gap:10px;min-height:42px}.pso .inp{width:128px;height:36px;padding:0 8px}.pst p{margin:4px 0;font-size:13px;color:var(--sub)}
+.nav.in{background:var(--tint)}
